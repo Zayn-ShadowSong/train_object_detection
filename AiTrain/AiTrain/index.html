@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>YOLO Local Training & Deployment — FAQ & Self‑Service</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    :root { --bg:#0f1115; --card:#141824; --text:#e8ecf1; --muted:#aab3c0; --accent:#6aa3ff; }
+    *{box-sizing:border-box} body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto;color:var(--text);background:linear-gradient(180deg,#0b0e14,#0f1115 120px);} 
+    header{padding:28px 20px 16px; text-align:center;}
+    h1{margin:0 0 8px;font-size:24px}
+    p.lead{margin:0 auto;max-width:820px;color:var(--muted)}
+    .wrap{max-width:1000px;margin:18px auto 80px;padding:0 16px}
+    .search{display:flex;gap:10px;align-items:center;background:var(--card);padding:10px 12px;border:1px solid #22283a;border-radius:12px;position:sticky;top:8px;z-index:5}
+    .search input{flex:1;border:0;outline:none;background:transparent;color:var(--text);font-size:16px}
+    .grid{display:grid;grid-template-columns:1fr; gap:12px; margin-top:16px}
+    @media(min-width:860px){.grid{grid-template-columns:1fr 1fr}}
+    details{background:var(--card);border:1px solid #22283a;border-radius:12px;padding:14px 16px}
+    summary{cursor:pointer;font-weight:600;color:#d9e2ef}
+    code,pre{background:#0d1119;border:1px solid #22283a;border-radius:8px;padding:10px;display:block;overflow:auto}
+    .small{color:var(--muted);font-size:13px}
+    .pill{display:inline-block;background:#1a2238;border:1px solid #2a3552;border-radius:999px;padding:6px 10px;margin:6px 6px 0 0;font-size:13px;color:#c8d6ee}
+    footer{margin:40px 0;color:var(--muted);text-align:center;font-size:13px}
+  </style>
+</head>
+<body>
+<header>
+  <h1>YOLO Local Training & Deployment — FAQ & Self‑Service</h1>
+  <p class="lead">Offline help center to set up, train, predict, and export YOLOv8 locally on Windows (macOS/Linux need minor path changes). Use search to filter common issues.</p>
+</header>
+
+<div class="wrap">
+  <div class="search">
+    🔎 <input id="q" placeholder="Search e.g. 'activate venv', 'change kernel', 'device=0 invalid', 'predict folder'">
+  </div>
+
+  <div class="grid" id="faq">
+    <details data-tags="venv activate cmd powershell environment">
+      <summary>Activate / deactivate venv (Windows)</summary>
+      <pre>cd D:\Projects\YOLOProject
+.\yolo-venv\Scriptsctivate
+deactivate</pre>
+      <div class="small">PowerShell: <code>.\yolo-venv\Scripts\Activate.ps1</code></div>
+    </details>
+
+    <details data-tags="python version 3.12 3.13 torch cuda support">
+      <summary>Which Python version for GPU PyTorch?</summary>
+      <p>Use <b>Python 3.12</b> (or 3.11/3.10). Python 3.13 currently installs CPU‑only torch wheels.</p>
+      <pre>python --version
+py -0p</pre>
+    </details>
+
+    <details data-tags="install torch cuda cu121 ultralytics opencv pip">
+      <summary>Install CUDA‑enabled PyTorch + Ultralytics</summary>
+      <pre>python -m pip install --upgrade pip
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+pip install ultralytics opencv-python matplotlib pyyaml</pre>
+      <div class="small">Verify CUDA:</div>
+      <pre>python -c "import torch;print(torch.__version__, torch.cuda.is_available())"</pre>
+    </details>
+
+    <details data-tags="invalid cuda device=0 requested cpu select_device">
+      <summary>“Invalid CUDA device=0” or training runs on CPU</summary>
+      <ul>
+        <li>Recreate venv with Python 3.12 and reinstall torch cu121</li>
+        <li>Switch VS Code kernel to the 3.12 venv</li>
+      </ul>
+    </details>
+
+    <details data-tags="change kernel vscode jupyter select kernel">
+      <summary>Change Notebook kernel in VS Code</summary>
+      <ol>
+        <li>Open the <b>.ipynb</b></li>
+        <li>Top‑right → <b>Select Kernel</b></li>
+        <li>Pick <b>Python 3.12 (yolo‑venv)</b></li>
+      </ol>
+    </details>
+
+    <details data-tags="dataset structure data layout classes.txt data.yaml split val validation">
+      <summary>Expected dataset structure</summary>
+      <pre>D:\Projects\YOLOProject├─ custom_data\images\  # unsplit images
+│              labels\  # YOLO .txt
+│              classes.txt
+└─ data	rain\images\ + train\labels        val\images\   + val\labels\  (or "validation")</pre>
+      <p class="small">Tip: For dataset cleaning/relabelling, see <a href="https://labelstud.io/guide/quick_start" target="_blank" rel="noopener">Label Studio Quick Start</a>.</p>
+    </details>
+
+    <details data-tags="train yolo cli python device epochs imgsz">
+      <summary>Train YOLO</summary>
+      <pre>yolo detect train data="data.yaml" model="yolov8s.pt" imgsz=640 epochs=60 device=0</pre>
+      <pre>from ultralytics import YOLO
+model = YOLO("yolov8s.pt")
+model.train(data="data.yaml", imgsz=640, epochs=60, device=0)</pre>
+    </details>
+
+    <details data-tags="predict folder images results save project name">
+      <summary>Predict on a folder of images</summary>
+      <pre>yolo predict model="my_model\weights\my_model.pt" source="my_model\images_to_test" save=True device=0</pre>
+      <pre>from ultralytics import YOLO
+m = YOLO(r"D:\Models\my_model\weights\my_model.pt")
+m.predict(source=r"D:\Models\my_model\images_to_test", save=True, device=0)</pre>
+    </details>
+
+    <details data-tags="counts csv json per image class totals script">
+      <summary>Per‑image object counts (CSV + JSON)</summary>
+      <p>Use <code>detect_counts.py</code>. Outputs: <code>results\counts\counts.json</code>, <code>counts_long.csv</code>, <code>counts_wide.csv</code>.</p>
+    </details>
+
+    <details data-tags="export onnx torchscript deployment mobile edge runtime">
+      <summary>Export trained model (ONNX / TorchScript)</summary>
+      <pre>from ultralytics import YOLO
+m = YOLO(r"runs\detect\train\weights\best.pt")
+m.export(format="onnx")
+m.export(format="torchscript")</pre>
+    </details>
+
+    <details data-tags="zip model rename weights best.pt my_model.pt share download">
+      <summary>Zip & rename weights for sharing</summary>
+      <p>Use the notebook’s “Download YOLO Model” cell to create <code>my_model\weights\my_model.pt</code> and <code>my_model.zip</code> with training results.</p>
+    </details>
+  </div>
+
+  <div class="section">
+    <p class="small">See also: <a href="README.txt">README.txt</a> for full setup and commands (uses generic <em>your path</em> placeholders and example paths).</p>
+  </div>
+</div>
+
+<footer>© 2025 YOLO Local Support — Offline single‑page help.</footer>
+
+<script>
+  const q = document.getElementById('q');
+  const items = Array.from(document.querySelectorAll('#faq details'));
+  function filter(){
+    const s = q.value.toLowerCase().trim();
+    items.forEach(d => {
+      const hay = (d.innerText + ' ' + (d.dataset.tags||'')).toLowerCase();
+      d.style.display = (!s || hay.includes(s)) ? '' : 'none';
+    });
+  }
+  q.addEventListener('input', filter);
+</script>
+</body>
+</html>
